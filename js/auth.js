@@ -10,6 +10,19 @@ function selectLoginRole(role) {
   document.querySelectorAll('#tab-login .role-tab').forEach(tab => {
     tab.classList.toggle('active', tab.dataset.role === role);
   });
+
+  const emailInput = document.getElementById('login-email');
+  const defaultEmails = {
+    ibu: 'ibu.rani@postpartum.id',
+    pro: 'rina.kusuma@postpartum.id',
+    admin: 'admin@postpartum.id'
+  };
+  const knownDefaults = Object.values(defaultEmails);
+  const currentEmail = emailInput ? emailInput.value.trim() : '';
+
+  if (emailInput && (!currentEmail || knownDefaults.includes(currentEmail))) {
+    emailInput.value = defaultEmails[role] || defaultEmails.ibu;
+  }
 }
 
 function handleLoginSubmit(event) {
@@ -26,7 +39,7 @@ function handleLoginSubmit(event) {
   const role = document.querySelector('#tab-login .role-tab.active')?.dataset.role || selectedLoginRole;
   const knownUsers = {
     'ibu.rani@postpartum.id': { name: 'Ibu Rani', roleLabel: 'Ibu Pascasalin' },
-    'rina.kusuma@postpartum.id': { name: 'Rina Kusuma, M.Psi.', roleLabel: 'Tenaga Medis' },
+    'rina.kusuma@postpartum.id': { name: 'Rina Kusuma, M.Psi.', roleLabel: 'Tenaga Medis', proKey: 'rina-kusuma' },
     'admin@postpartum.id': { name: 'Administrator Sistem', roleLabel: 'Admin' }
   };
 
@@ -38,7 +51,8 @@ function handleLoginSubmit(event) {
     email,
     name: known ? known.name : fallbackName,
     role,
-    roleLabel: known ? known.roleLabel : (roleLabels[role] || roleLabels.ibu)
+    roleLabel: known ? known.roleLabel : (roleLabels[role] || roleLabels.ibu),
+    proKey: role === 'pro' ? (known?.proKey || slugifyProKey(email)) : ''
   };
   const savedProfile = getStoredProfile(email);
   const defaultPhase = role === 'ibu' ? { phaseDay: 12 } : {};
@@ -49,10 +63,12 @@ function handleLoginSubmit(event) {
     ...(savedProfile || {}),
     email,
     role,
-    roleLabel: baseUser.roleLabel
+    roleLabel: baseUser.roleLabel,
+    proKey: baseUser.proKey
   });
 
-  window.location.href = role === 'admin' ? 'admin.html' : 'index.html';
+  const destination = role === 'admin' ? 'admin.html' : role === 'pro' ? 'tenaga-medis.html' : 'index.html';
+  window.location.href = destination;
 }
 
 function selectRegRole(role) {
@@ -121,12 +137,21 @@ function handleRegisterSubmit(event) {
     email,
     role: selectedRegRole,
     roleLabel: isPro ? 'Tenaga Medis' : 'Ibu Pascasalin',
+    proKey: isPro ? slugifyProKey(email) : '',
     specialization: isPro ? specialization : '',
     ...initialProfile
   });
   saveStoredProfile(email, initialProfile);
 
-  window.location.href = 'index.html';
+  window.location.href = isPro ? 'tenaga-medis.html' : 'index.html';
+}
+
+function slugifyProKey(value) {
+  return String(value || '')
+    .toLowerCase()
+    .split('@')[0]
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 function calculatePhaseDay(dateString) {

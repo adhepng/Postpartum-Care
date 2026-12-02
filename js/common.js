@@ -5,6 +5,7 @@
 const AUTH_STORAGE_KEY = 'postpartumAuthUser';
 const PROFILES_STORAGE_KEY = 'postpartumProfiles';
 const MOOD_STORAGE_KEY = 'postpartumMoodHistory';
+const CONSULTATION_STORAGE_KEY = 'postpartumConsultations';
 
 let currentUser = null;
 let confirmCallback = null;
@@ -88,6 +89,26 @@ function saveMoodHistory(items) {
 function todayStamp() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// --- Consultation Storage ---
+function getStoredConsultations() {
+  try {
+    const raw = localStorage.getItem(CONSULTATION_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveConsultations(items) {
+  try {
+    localStorage.setItem(CONSULTATION_STORAGE_KEY, JSON.stringify(items));
+  } catch (err) {
+    console.error('Gagal menyimpan data konsultasi:', err);
+  }
 }
 
 // --- Shared UI Sync ---
@@ -260,24 +281,52 @@ function renderHeader() {
     return;
   }
 
+  if (page === 'tenaga-medis.html') {
+    mount.innerHTML = `
+      <header class="app-header pro-app-header">
+        <div class="header-container">
+          ${brandMarkup('tenaga-medis.html')}
+          <span class="pro-header-chip"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i> Panel Tenaga Medis</span>
+          <div class="header-actions">
+            <a class="user-chip" id="header-user-chip" href="tenaga-medis.html?tab=profil">
+              <div class="user-avatar" id="header-user-avatar">T</div>
+              <div class="user-meta">
+                <span class="user-name" id="header-user-name">Tenaga Medis</span>
+                <span class="user-role" id="header-user-role">Tenaga Medis</span>
+              </div>
+            </a>
+            <button class="btn btn-sm btn-outline header-auth-btn" id="header-auth-btn" onclick="handleAuthAction()"></button>
+          </div>
+        </div>
+      </header>`;
+    return;
+  }
+
   const signedInUser = getAuthUser();
   const isAdmin = Boolean(signedInUser && signedInUser.role === 'admin');
-  const items = isAdmin
-    ? [{ page: 'admin.html', label: 'Admin Panel', icon: 'fa-gear' }]
-    : navItems();
+  const isPro = Boolean(signedInUser && signedInUser.role === 'pro');
+  let items = navItems();
+  if (isAdmin) {
+    items = [{ page: 'admin.html', label: 'Admin Panel', icon: 'fa-gear' }];
+  } else if (isPro) {
+    items = [{ page: 'tenaga-medis.html', label: 'Panel Tenaga Medis', icon: 'fa-user-doctor' }];
+  }
 
   const links = items.map(item => `
     <a class="nav-item${item.page === page ? ' active' : ''}" href="${item.page}">
       <i class="nav-icon fa-solid ${item.icon}" aria-hidden="true"></i> ${item.label}
     </a>`).join('');
 
+  const brandTarget = isAdmin ? 'admin.html' : isPro ? 'tenaga-medis.html' : 'index.html';
+  const chipTarget = isPro ? 'tenaga-medis.html?tab=profil' : 'profile.html';
+
   mount.innerHTML = `
     <header class="app-header">
       <div class="header-container">
-        ${brandMarkup(isAdmin ? 'admin.html' : 'index.html')}
+        ${brandMarkup(brandTarget)}
         <nav class="nav-links">${links}</nav>
         <div class="header-actions">
-          <a class="user-chip" id="header-user-chip" href="profile.html">
+          <a class="user-chip" id="header-user-chip" href="${chipTarget}">
             <div class="user-avatar" id="header-user-avatar">?</div>
             <div class="user-meta">
               <span class="user-name" id="header-user-name">Ibu</span>
