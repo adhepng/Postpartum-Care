@@ -11,22 +11,75 @@ function initProfilePage() {
     return;
   }
 
+  const isAdmin = user.role === 'admin';
+
   profileDraftAvatar = user.avatar || '';
 
   document.getElementById('profile-name-input').value = user.name || '';
   document.getElementById('profile-email-input').value = user.email || '';
-  document.getElementById('profile-phase-input').value =
-    user.phaseDay !== '' && user.phaseDay !== undefined && user.phaseDay !== null ? user.phaseDay : '';
   document.getElementById('profile-phone-input').value = user.phone || '';
-  document.getElementById('profile-birth-input').value = user.birthDate || '';
   document.getElementById('profile-bio-input').value = user.bio || '';
   document.getElementById('profile-photo-input').value = '';
 
+  const phaseInput = document.getElementById('profile-phase-input');
+  if (phaseInput) {
+    phaseInput.value = user.phaseDay !== '' && user.phaseDay !== undefined && user.phaseDay !== null
+      ? user.phaseDay
+      : '';
+  }
+
   const birthInput = document.getElementById('profile-birth-input');
-  if (birthInput) birthInput.max = new Date().toISOString().slice(0, 10);
+  if (birthInput) {
+    birthInput.value = user.birthDate || '';
+    birthInput.max = new Date().toISOString().slice(0, 10);
+  }
+
+  applyProfileRole(user, isAdmin);
 
   updateProfileAvatarPreview();
   updateProfileBioCounter();
+}
+
+function applyProfileRole(user, isAdmin) {
+  const titleEl = document.getElementById('profile-page-title');
+  const subtitleEl = document.getElementById('profile-page-subtitle');
+  const nameLabel = document.getElementById('profile-name-label');
+  const bioLabel = document.getElementById('profile-bio-label');
+  const bioInput = document.getElementById('profile-bio-input');
+  const phaseGroup = document.getElementById('profile-phase-group');
+  const birthGroup = document.getElementById('profile-birth-group');
+  const roleGroup = document.getElementById('profile-role-group');
+  const roleInput = document.getElementById('profile-role-input');
+  const adminBanner = document.getElementById('profile-admin-banner');
+  const cancelLink = document.getElementById('profile-cancel-link');
+
+  if (isAdmin) {
+    document.title = 'Profil Administrator — Postpartum Care';
+    if (titleEl) titleEl.innerText = 'Profil Administrator';
+    if (subtitleEl) subtitleEl.innerText = 'Kelola informasi akun administrator dan foto profil. Perubahan tersimpan lokal di perangkat ini.';
+    if (nameLabel) nameLabel.innerText = 'Nama Administrator';
+    if (bioLabel) bioLabel.innerText = 'Catatan Singkat';
+    if (bioInput) bioInput.placeholder = 'Catatan singkat tentang peran atau tanggung jawab Anda...';
+    if (phaseGroup) phaseGroup.hidden = true;
+    if (birthGroup) birthGroup.hidden = true;
+    if (roleGroup) roleGroup.hidden = false;
+    if (roleInput) roleInput.value = user.roleLabel || 'Admin';
+    if (adminBanner) adminBanner.hidden = false;
+    if (cancelLink) cancelLink.href = 'admin.html';
+    return;
+  }
+
+  document.title = 'Profil Saya — Postpartum Care';
+  if (titleEl) titleEl.innerText = 'Profil Saya';
+  if (subtitleEl) subtitleEl.innerText = 'Kelola nama, fase pemulihan, dan foto profil. Semua data tersimpan lokal di perangkat ini.';
+  if (nameLabel) nameLabel.innerText = 'Nama Lengkap';
+  if (bioLabel) bioLabel.innerText = 'Bio Singkat';
+  if (bioInput) bioInput.placeholder = 'Ceritakan sedikit tentang dirimu...';
+  if (phaseGroup) phaseGroup.hidden = false;
+  if (birthGroup) birthGroup.hidden = false;
+  if (roleGroup) roleGroup.hidden = true;
+  if (adminBanner) adminBanner.hidden = true;
+  if (cancelLink) cancelLink.href = 'index.html';
 }
 
 function updateProfileAvatarPreview() {
@@ -124,10 +177,9 @@ function saveProfileChanges(event) {
   const user = getAuthUser();
   if (!user) return;
 
+  const isAdmin = user.role === 'admin';
   const name = document.getElementById('profile-name-input').value.trim();
-  const phaseValue = document.getElementById('profile-phase-input').value.trim();
   const phone = document.getElementById('profile-phone-input').value.trim();
-  const birthDate = document.getElementById('profile-birth-input').value;
   const bio = document.getElementById('profile-bio-input').value.trim();
 
   if (!name) {
@@ -140,24 +192,30 @@ function saveProfileChanges(event) {
     return;
   }
 
-  let phaseDay = '';
-  if (phaseValue !== '') {
-    const parsed = Number(phaseValue);
-    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 365) {
-      showToast('Hari pemulihan harus berada di antara 0-365.');
-      return;
-    }
-    phaseDay = parsed;
-  }
-
   const editableProfile = {
     name,
     avatar: profileDraftAvatar || '',
-    phaseDay,
     bio,
-    phone,
-    birthDate
+    phone
   };
+
+  if (!isAdmin) {
+    const phaseValue = document.getElementById('profile-phase-input').value.trim();
+    const birthDate = document.getElementById('profile-birth-input').value;
+
+    let phaseDay = '';
+    if (phaseValue !== '') {
+      const parsed = Number(phaseValue);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 365) {
+        showToast('Hari pemulihan harus berada di antara 0-365.');
+        return;
+      }
+      phaseDay = parsed;
+    }
+
+    editableProfile.phaseDay = phaseDay;
+    editableProfile.birthDate = birthDate;
+  }
 
   setAuthUser({ ...user, ...editableProfile });
   saveStoredProfile(user.email, editableProfile);

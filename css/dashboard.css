@@ -1494,6 +1494,63 @@
     margin: 0 auto;
 }
 
+.profile-admin-banner {
+  display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    border: 1px solid var(--color-border, #F3DDE4);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #FFF5F8, var(--color-blush));
+}
+
+.profile-admin-banner[hidden] {
+  display: none;
+}
+
+.profile-admin-banner-icon {
+  width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.72);
+    color: var(--color-raspberry-rose);
+    font-size: 18px;
+}
+
+.profile-admin-banner-text {
+  flex: 1;
+    min-width: 0;
+}
+
+.profile-admin-banner-text h3 {
+  margin-bottom: 2px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--color-raspberry-rose);
+}
+
+.profile-admin-banner-text p {
+  font-size: 12px;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+}
+
+.profile-admin-banner .btn {
+  flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.profile-page-card .form-input:disabled {
+  background-color: #FFF9FB;
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+}
+
 .profile-edit-head {
   display: flex;
     align-items: center;
@@ -1583,6 +1640,14 @@
 
   .profile-edit-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-admin-banner {
+    flex-wrap: wrap;
+  }
+
+  .profile-admin-banner .btn {
+    width: 100%;
   }
 
 }

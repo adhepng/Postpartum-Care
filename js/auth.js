@@ -52,7 +52,7 @@ function handleLoginSubmit(event) {
     roleLabel: baseUser.roleLabel
   });
 
-  window.location.href = 'index.html';
+  window.location.href = role === 'admin' ? 'admin.html' : 'index.html';
 }
 
 function selectRegRole(role) {

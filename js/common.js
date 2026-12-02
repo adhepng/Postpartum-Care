@@ -113,6 +113,7 @@ function syncAuthUI() {
   const avatarEl = document.getElementById('header-user-avatar');
   const authBtn = document.getElementById('header-auth-btn');
   const chip = document.getElementById('header-user-chip');
+  const roleEl = document.getElementById('header-user-role');
   const phaseEl = document.getElementById('header-user-phase');
   const isIbu = !user || user.role === 'ibu';
   const phaseDay = user && user.phaseDay !== '' && user.phaseDay !== undefined && user.phaseDay !== null
@@ -125,6 +126,7 @@ function syncAuthUI() {
   const displayName = user ? user.name : 'Ibu Rani';
 
   if (nameEl) nameEl.innerText = user ? user.name : 'Tamu';
+  if (roleEl) roleEl.innerText = user ? (user.roleLabel || 'Admin') : 'Tamu';
   updateAvatarElement(avatarEl, user);
 
   if (authBtn) {
@@ -237,7 +239,34 @@ function renderHeader() {
     return;
   }
 
-  const links = navItems().map(item => `
+  if (page === 'admin.html') {
+    mount.innerHTML = `
+      <header class="app-header admin-app-header">
+        <div class="header-container">
+          ${brandMarkup('admin.html')}
+          <span class="admin-header-chip"><i class="fa-solid fa-gear" aria-hidden="true"></i> Admin Panel</span>
+          <div class="header-actions">
+            <a class="user-chip" id="header-user-chip" href="profile.html">
+              <div class="user-avatar" id="header-user-avatar">A</div>
+              <div class="user-meta">
+                <span class="user-name" id="header-user-name">Administrator</span>
+                <span class="user-role" id="header-user-role">Admin</span>
+              </div>
+            </a>
+            <button class="btn btn-sm btn-outline header-auth-btn" id="header-auth-btn" onclick="handleAuthAction()"></button>
+          </div>
+        </div>
+      </header>`;
+    return;
+  }
+
+  const signedInUser = getAuthUser();
+  const isAdmin = Boolean(signedInUser && signedInUser.role === 'admin');
+  const items = isAdmin
+    ? [{ page: 'admin.html', label: 'Admin Panel', icon: 'fa-gear' }]
+    : navItems();
+
+  const links = items.map(item => `
     <a class="nav-item${item.page === page ? ' active' : ''}" href="${item.page}">
       <i class="nav-icon fa-solid ${item.icon}" aria-hidden="true"></i> ${item.label}
     </a>`).join('');
@@ -245,7 +274,7 @@ function renderHeader() {
   mount.innerHTML = `
     <header class="app-header">
       <div class="header-container">
-        ${brandMarkup('index.html')}
+        ${brandMarkup(isAdmin ? 'admin.html' : 'index.html')}
         <nav class="nav-links">${links}</nav>
         <div class="header-actions">
           <a class="user-chip" id="header-user-chip" href="profile.html">
