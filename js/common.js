@@ -200,7 +200,7 @@ function handleAuthAction() {
     icon: 'fa-right-from-bracket',
     onConfirm: () => {
       clearAuthUser();
-      window.location.href = 'login.html';
+      window.location.href = 'index.html';
     }
   });
 }
@@ -225,7 +225,7 @@ function currentPage() {
 
 function navItems() {
   return [
-    { page: 'index.html', label: 'Beranda', icon: 'fa-house' },
+    { page: 'beranda.html', label: 'Beranda', icon: 'fa-house' },
     { page: 'mood.html', label: 'Mood Check-In', icon: 'fa-face-smile' },
     { page: 'journal.html', label: 'Daily Journal', icon: 'fa-book-open' },
     { page: 'relaxation.html', label: 'Micro-Relaxation', icon: 'fa-headphones' },
@@ -234,7 +234,7 @@ function navItems() {
   ];
 }
 
-function brandMarkup(target = 'index.html') {
+function brandMarkup(target = 'beranda.html') {
   return `
     <a class="brand-logo" href="${target}">
       <span class="logo-icon"><i class="fa-solid fa-spa" aria-hidden="true"></i></span>
@@ -255,7 +255,7 @@ function renderHeader() {
   if (isAuthPage) {
     mount.innerHTML = `
       <header class="app-header">
-        <div class="header-container">${brandMarkup('login.html')}</div>
+        <div class="header-container">${brandMarkup('index.html')}</div>
       </header>`;
     return;
   }
@@ -317,7 +317,7 @@ function renderHeader() {
       <i class="nav-icon fa-solid ${item.icon}" aria-hidden="true"></i> ${item.label}
     </a>`).join('');
 
-  const brandTarget = isAdmin ? 'admin.html' : isPro ? 'tenaga-medis.html' : 'index.html';
+  const brandTarget = isAdmin ? 'admin.html' : isPro ? 'tenaga-medis.html' : 'beranda.html';
   const chipTarget = isPro ? 'tenaga-medis.html?tab=profil' : 'profile.html';
 
   mount.innerHTML = `

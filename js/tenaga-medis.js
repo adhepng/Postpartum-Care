@@ -710,7 +710,7 @@ function switchProTab(tab) {
 function initTenagaMedis() {
   proUser = getAuthUser();
   if (!proUser || proUser.role !== 'pro') {
-    window.location.replace('index.html');
+    window.location.replace('beranda.html');
     return;
   }
 

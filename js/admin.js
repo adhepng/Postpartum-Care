@@ -734,7 +734,7 @@ function toggleProfessionalVerification(id) {
 function initAdmin() {
   const user = getAuthUser();
   if (!user || user.role !== 'admin') {
-    window.location.replace('index.html');
+    window.location.replace('beranda.html');
     return;
   }
 

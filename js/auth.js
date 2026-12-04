@@ -67,7 +67,7 @@ function handleLoginSubmit(event) {
     proKey: baseUser.proKey
   });
 
-  const destination = role === 'admin' ? 'admin.html' : role === 'pro' ? 'tenaga-medis.html' : 'index.html';
+  const destination = role === 'admin' ? 'admin.html' : role === 'pro' ? 'tenaga-medis.html' : 'beranda.html';
   window.location.href = destination;
 }
 
@@ -143,7 +143,7 @@ function handleRegisterSubmit(event) {
   });
   saveStoredProfile(email, initialProfile);
 
-  window.location.href = isPro ? 'tenaga-medis.html' : 'index.html';
+  window.location.href = isPro ? 'tenaga-medis.html' : 'beranda.html';
 }
 
 function slugifyProKey(value) {

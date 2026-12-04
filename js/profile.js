@@ -79,7 +79,7 @@ function applyProfileRole(user, isAdmin) {
   if (birthGroup) birthGroup.hidden = false;
   if (roleGroup) roleGroup.hidden = true;
   if (adminBanner) adminBanner.hidden = true;
-  if (cancelLink) cancelLink.href = 'index.html';
+  if (cancelLink) cancelLink.href = 'beranda.html';
 }
 
 function updateProfileAvatarPreview() {
