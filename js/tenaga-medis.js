@@ -40,6 +40,12 @@ function formatProDate(value) {
   return `${date.getDate()} ${PRO_MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+function formatProRupiah(value) {
+  const amount = Number(value);
+  if (!amount) return '-';
+  return 'Rp ' + amount.toLocaleString('id-ID');
+}
+
 function proStatusClass(status) {
   return {
     Menunggu: 'waiting',
@@ -158,6 +164,7 @@ function seedProConsultations() {
 
   const profile = getProProfile();
   const now = Date.now();
+  const feeAmount = Number(String(profile.fee).replace(/[^\d]/g, '')) || 200000;
   const seeds = [
     {
       ibuName: 'Ibu Rani',
@@ -165,7 +172,8 @@ function seedProConsultations() {
       time: '14:00 WIB',
       media: 'Google Meet',
       notes: 'Merasa cemas menjelang malam dan sulit tidur sejak beberapa hari terakhir.',
-      status: 'Menunggu'
+      status: 'Menunggu',
+      paymentMethod: 'Transfer Bank BCA'
     },
     {
       ibuName: 'Ibu Sinta',
@@ -173,7 +181,8 @@ function seedProConsultations() {
       time: '10:00 WIB',
       media: 'WhatsApp Chat',
       notes: 'Ingin berkonsultasi tentang kelelahan dan pembagian waktu istirahat.',
-      status: 'Dikonfirmasi'
+      status: 'Dikonfirmasi',
+      paymentMethod: 'QRIS'
     },
     {
       ibuName: 'Ibu Dewi',
@@ -181,7 +190,8 @@ function seedProConsultations() {
       time: '16:30 WIB',
       media: 'Google Meet',
       notes: 'Membutuhkan pendampingan untuk rasa bersalah saat ingin beristirahat.',
-      status: 'Menunggu'
+      status: 'Menunggu',
+      paymentMethod: 'GoPay'
     },
     {
       ibuName: 'Ibu Rani',
@@ -189,13 +199,20 @@ function seedProConsultations() {
       time: '09:00 WIB',
       media: 'Google Meet',
       notes: 'Sesi tindak lanjut, kondisi membaik setelah latihan pernapasan.',
-      status: 'Selesai'
+      status: 'Selesai',
+      paymentMethod: 'Kartu Debit/Kredit'
     }
   ].map((item, index) => ({
     ...item,
     id: now - (index + 1) * 10000,
     proKey,
     proName: profile.name,
+    fee: profile.fee,
+    feeAmount,
+    paymentAmount: feeAmount,
+    paymentStatus: 'Dibayar',
+    orderId: 'PC-SEED-' + String(index + 1).padStart(4, '0'),
+    paidAt: new Date(now - (index + 1) * 3600000).toISOString(),
     createdAt: new Date(now - (index + 1) * 3600000).toISOString()
   }));
 
@@ -356,7 +373,13 @@ function renderProRequests() {
           <span class="admin-cell-sub">${escapeProHtml(item.time)}</span>
         </td>
         <td>${escapeProHtml(item.media)}</td>
-        <td><span class="admin-status ${proStatusClass(item.status)}">${item.status}</span></td>
+        <td>
+          <span class="admin-status ${proStatusClass(item.status)}">${item.status}</span>
+          <span class="payment-status-chip ${item.paymentStatus === 'Dibayar' ? 'paid' : 'unpaid'}">
+            <i class="fa-solid ${item.paymentStatus === 'Dibayar' ? 'fa-circle-check' : 'fa-hourglass-half'}" aria-hidden="true"></i>
+            ${item.paymentStatus === 'Dibayar' ? 'Lunas' : 'Belum Bayar'}
+          </span>
+        </td>
         <td><div class="admin-actions">${actions.join('')}</div></td>
       </tr>`;
   }).join('');
@@ -418,6 +441,19 @@ function openProRequestDetail(id) {
       <div class="pro-detail-item">
         <span>Status</span>
         <strong>${item.status}</strong>
+      </div>
+      <div class="pro-detail-item">
+        <span>Pembayaran</span>
+        <strong>${escapeProHtml(item.paymentMethod || 'Belum tercatat')}${item.paymentAmount ? ` • ${formatProRupiah(item.paymentAmount)}` : ''}</strong>
+      </div>
+      <div class="pro-detail-item">
+        <span>Status Bayar</span>
+        <strong>
+          <span class="admin-status ${item.paymentStatus === 'Dibayar' ? 'ok' : 'draft'}">
+            <i class="fa-solid ${item.paymentStatus === 'Dibayar' ? 'fa-circle-check' : 'fa-hourglass-half'}" aria-hidden="true"></i>
+            ${item.paymentStatus === 'Dibayar' ? 'Lunas' : 'Belum Dibayar'}
+          </span>
+        </strong>
       </div>
     </div>
     <div class="pro-detail-notes">

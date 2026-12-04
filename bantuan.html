@@ -101,11 +101,12 @@
             <span class="label">Tenaga Terpilih:</span>
             <strong id="chosen-pro-name">Rina Kusuma, M.Psi., Psikolog</strong>
             <span class="sub" id="chosen-pro-spec">Psikolog Klinis Perinatal</span>
+            <span class="sub" id="chosen-pro-fee">Rp 200.000 / sesi</span>
           </div>
 
           <div class="form-group">
             <label class="form-label">Pilih Tanggal Sesi</label>
-            <input type="date" id="booking-date" class="form-input" value="2026-11-12">
+            <input type="date" id="booking-date" class="form-input">
           </div>
 
           <div class="form-group">
@@ -133,28 +134,134 @@
               placeholder="Contoh: Merasa sangat cemas setiap kali menjelang malam dan kesulitan membagi waktu istirahat..."></textarea>
           </div>
 
-          <button class="btn btn-primary btn-block" onclick="submitBooking()">
-            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Kirim Permintaan Sesi Konsultasi
-          </button>
+          <div class="form-group payment-method-group">
+            <label class="form-label">Metode Pembayaran</label>
+
+            <div class="payment-tabs" role="tablist" aria-label="Pilih metode pembayaran">
+              <button type="button" class="payment-tab active" id="payment-tab-bank" data-method="bank"
+                onclick="selectPaymentMethod('bank')" role="tab" aria-selected="true"
+                aria-controls="payment-panel-bank">
+                <i class="fa-solid fa-building-columns" aria-hidden="true"></i> Transfer Bank
+              </button>
+              <button type="button" class="payment-tab" id="payment-tab-qris" data-method="qris"
+                onclick="selectPaymentMethod('qris')" role="tab" aria-selected="false"
+                aria-controls="payment-panel-qris">
+                <i class="fa-solid fa-qrcode" aria-hidden="true"></i> QRIS
+              </button>
+              <button type="button" class="payment-tab" id="payment-tab-ewallet" data-method="ewallet"
+                onclick="selectPaymentMethod('ewallet')" role="tab" aria-selected="false"
+                aria-controls="payment-panel-ewallet">
+                <i class="fa-solid fa-wallet" aria-hidden="true"></i> E-Wallet
+              </button>
+              <button type="button" class="payment-tab" id="payment-tab-card" data-method="card"
+                onclick="selectPaymentMethod('card')" role="tab" aria-selected="false"
+                aria-controls="payment-panel-card">
+                <i class="fa-solid fa-credit-card" aria-hidden="true"></i> Kartu Debit/Kredit
+              </button>
+            </div>
+
+            <div class="payment-panel active" id="payment-panel-bank" role="tabpanel"
+              aria-labelledby="payment-tab-bank">
+              <div class="payment-option-row" role="group" aria-label="Pilih bank">
+                <button type="button" class="payment-option active" data-bank="BCA"
+                  onclick="selectBankOption(this)">BCA</button>
+                <button type="button" class="payment-option" data-bank="Mandiri"
+                  onclick="selectBankOption(this)">Mandiri</button>
+                <button type="button" class="payment-option" data-bank="BNI"
+                  onclick="selectBankOption(this)">BNI</button>
+                <button type="button" class="payment-option" data-bank="BRI"
+                  onclick="selectBankOption(this)">BRI</button>
+              </div>
+              <p class="payment-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Nomor Virtual
+                Account akan muncul saat kamu melanjutkan pembayaran.</p>
+            </div>
+
+            <div class="payment-panel" id="payment-panel-qris" role="tabpanel" aria-labelledby="payment-tab-qris">
+              <div class="payment-qris-mini" aria-hidden="true">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>QRIS</span>
+              </div>
+              <p class="payment-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Bayar dengan
+                memindai kode QRIS menggunakan aplikasi bank atau e-wallet pilihanmu.</p>
+            </div>
+
+            <div class="payment-panel" id="payment-panel-ewallet" role="tabpanel"
+              aria-labelledby="payment-tab-ewallet">
+              <div class="payment-option-row" role="group" aria-label="Pilih e-wallet">
+                <button type="button" class="payment-option active" data-ewallet="GoPay"
+                  onclick="selectEwalletOption(this)">GoPay</button>
+                <button type="button" class="payment-option" data-ewallet="OVO"
+                  onclick="selectEwalletOption(this)">OVO</button>
+                <button type="button" class="payment-option" data-ewallet="DANA"
+                  onclick="selectEwalletOption(this)">DANA</button>
+                <button type="button" class="payment-option" data-ewallet="ShopeePay"
+                  onclick="selectEwalletOption(this)">ShopeePay</button>
+              </div>
+              <input type="tel" id="payment-ewallet-phone" class="form-input payment-extra-input"
+                placeholder="Nomor HP terdaftar (08xxxxxxxxxx)" inputmode="numeric" maxlength="16"
+                autocomplete="tel" aria-label="Nomor HP e-wallet">
+            </div>
+
+            <div class="payment-panel" id="payment-panel-card" role="tabpanel" aria-labelledby="payment-tab-card">
+              <input type="text" id="payment-card-number" class="form-input payment-extra-input"
+                placeholder="Nomor kartu (1234 5678 9012 3456)" inputmode="numeric" maxlength="19"
+                autocomplete="off" aria-label="Nomor kartu simulasi">
+              <input type="text" id="payment-card-name" class="form-input payment-extra-input"
+                placeholder="Nama pemegang kartu" maxlength="50" autocomplete="off"
+                aria-label="Nama pemegang kartu">
+              <div class="payment-card-row">
+                <input type="text" id="payment-card-expiry" class="form-input" placeholder="MM/YY" inputmode="numeric"
+                  maxlength="5" autocomplete="off" aria-label="Masa berlaku kartu">
+                <input type="text" id="payment-card-cvv" class="form-input" placeholder="CVV" inputmode="numeric"
+                  maxlength="4" autocomplete="off" aria-label="CVV kartu">
+              </div>
+              <p class="payment-hint"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Hanya simulasi.
+                Jangan masukkan data kartu asli.</p>
+            </div>
+          </div>
+
+          <div class="payment-summary">
+            <div class="payment-summary-top">
+              <div>
+                <span class="payment-summary-label">Total Pembayaran</span>
+                <strong class="payment-summary-total" id="payment-total">Rp 200.000</strong>
+              </div>
+              <span class="payment-summary-method" id="payment-method-label">Transfer Bank BCA</span>
+            </div>
+            <p class="payment-summary-pro" id="payment-pro-label">Rina Kusuma, M.Psi., Psikolog</p>
+            <button type="button" class="btn btn-primary btn-block" onclick="openPaymentModal()">
+              <i class="fa-solid fa-lock" aria-hidden="true"></i> Lanjut ke Pembayaran
+            </button>
+            <p class="payment-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Simulasi
+              pembayaran — tidak ada transaksi nyata.</p>
+          </div>
 
           <!-- Status Permintaan Sesi Aktif -->
           <div class="booking-status-section">
             <h3 class="status-sec-title">Status Permintaan Sesi Terkini</h3>
             <div class="booking-status-card" id="booking-status-card">
-              <div class="status-top">
-                <span class="status-badge waiting"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
-                  Menunggu Konfirmasi</span>
-                <span class="status-date">12 Nov 2026 • 14:00 WIB</span>
+              <div class="booking-status-empty">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+                <p>Belum ada permintaan sesi. Pilih tenaga profesional dan lanjutkan pembayaran untuk mengirim
+                  permintaan pertamamu.</p>
               </div>
-              <h4 class="status-pro">Rina Kusuma, M.Psi., Psikolog</h4>
-              <p class="status-desc">Media: Google Meet Video Call. Tenaga profesional akan mengonfirmasi sesi dalam
-                waktu maksimal 2 jam.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- ===== Modal Pembayaran ===== -->
+  <div class="modal-backdrop payment-modal" id="payment-modal" onclick="handlePaymentModalBackdrop(event)">
+    <div class="modal-content payment-modal-content" role="dialog" aria-modal="true"
+      aria-labelledby="payment-modal-title">
+      <button type="button" class="modal-close" onclick="closePaymentModal()" aria-label="Tutup pembayaran">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div id="payment-modal-body"></div>
+    </div>
+  </div>
 
   <script src="js/data.js"></script>
   <script src="js/icons.js"></script>
