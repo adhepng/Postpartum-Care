@@ -456,6 +456,7 @@ body:not(.landing-active) {
     align-items: center;
     justify-content: center;
     background-color: var(--color-blush);
+    color: var(--color-raspberry-rose);
     width: 46px;
     height: 46px;
     border-radius: 14px;
