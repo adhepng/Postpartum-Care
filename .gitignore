@@ -1,0 +1,6 @@
+﻿.env
+*.env
+laravel/.env
+laravel/vendor/
+laravel/node_modules/
+__pycache__/
